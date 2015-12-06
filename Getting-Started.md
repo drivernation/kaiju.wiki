@@ -101,7 +101,7 @@ This is the simplest way of creating a handler, but as you can see, it's pretty 
 2. Using an http.Handler implementation -- A little more verbose than a handler function, but it's much more flexible. Here is the same handler implemented using the http.Handler interface:
 ```go
 type HelloHandler stuct {
-    saying string
+    Saying string
     counter int
 }
 
@@ -126,8 +126,7 @@ func main() {
 
     // These variables would be initialized from config.
     var saying string
-    var counter int
-    handler := Hellohandler{Saying: saying, Counter: counter}
+    handler := Hellohandler{Saying: saying}
     kaiju.Handle("/hello", &handler, "GET")
     
     // More stuff below...
@@ -136,3 +135,56 @@ func main() {
 Calling ```kaiju.Handle(string, http.handler, string) will register a handler (second arg) at the given path (first arg) and associate it with the provided request verb(s) (last one or more args). In this case, we are registering our HelloHandler with the path "/hello" and only want to make it accessible if the request method is a GET.
 
 If we wanted to instead register a handler **function**, we would use the kaiju.HandleFunc(string, func(http.ResponseWriter, *http.Request), string) function.
+
+The Hello World Application
+---
+Now that we have each of the small pieces, it's time to put them all together in out application.
+
+_main.go_
+```go
+import (
+    "flag"
+    "github.com/cihub/seelog"
+    "github.com/drivernation/kaiju"
+)
+
+const LogginConfig = `
+<seelog>
+    <outputs formatid="main">
+        <console/>
+    </outputs>
+    <formats>
+        <format id="main" format="%Date %Time [%Level]: %Msg%n"/>
+    </formats>
+</seelog>
+`
+var logger seelog.LoggingInterface
+var configFile string
+func init() {
+    flag.StringVar(&configFile, "config", "", "The configuration file to use.")
+    var err error
+    logger, err = seelog.LoggerFromConfigAsString(LoggingConfig)
+    if err != nil {
+        panic(err)
+    }
+
+    kaiju.UseLogger(logger)
+}
+
+func main() {
+    defer logger.Close()
+    flag.Parse()
+    if configFile == "" {
+        logger.Error("No configuration file provided.")
+    }
+
+    var err error
+    // LoadConfig(string) is assumed to be defined elsewhere.
+    config := LoadConfig(configFile)
+    helloHandler := HelloHandler{Saying: config.Saying}
+    kaiju.Handle("/hello", &helloHandler, "GET")
+    if err = kaiju.Start(config.Config); err != nil {
+        panic(logger.Error(err))
+    }
+}
+```
