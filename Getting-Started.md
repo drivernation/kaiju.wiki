@@ -41,21 +41,21 @@ type Config struct {
 With this, when you use the yaml package provided by Kaiju to unmarshall a yaml file, it will try to pull in three top-level fields: kaiju.Config looks for the fields ```bindHost``` and ```bindPort``` (for the host and port to bind the HTTP(S) server to), and then the app config additionally looks for the ```saying``` field which we will use as our Hello World response. Given this struct, an appropriate yaml config file might look like this:
 ```yaml
 bindHost: localhost
-bindPort: 8080
+port: 8080
 saying: Hello World!
 ```
 Not that the embedded kaiju.Config is given the tag ```yaml:",inline"```. This is due to a nuance with the go-yaml package and one of the few things that difer from Go's json pacakge. If we remove that tag, the above yaml config would not work. Without the tag, we would need to provide a yaml config that looks like this:
 ```yaml
 config:
   bindHost: localhost
-  bindPort: 8080
+  port: 8080
 saying: Hello World!
 ```
 In my opinion, this isn't desirable, so I like to provide the _inline_ tag to bypass this. I realize, however, that this is entirely subjective, and some people may like that separation. If you are one of these people, you may also consider changing the name of the config field to something more appropriate. For example, instead of ```yaml:",inline"``` if you instead gave the tag ```yaml:"kaiju"```, then your yaml config could look like this:
 ```yaml
 kaiju:
   bindHost: localhost
-  bindPort: 8080
+  port: 8080
 saying: Hello World!
 ```
 This way, it's a little more obvious what the embedded config represents.
@@ -92,9 +92,9 @@ func(w http.ResponseWriter, req *http.Request) {
         Id: counter,
         Content: saying,
     }
-    _, b := json.Marshal(&saying)
+    b, _ := json.Marshal(&saying)
+    counter++
     w.Write(b)
-    counter += 1
 }
 ```
 This is the simplest way of creating a handler, but as you can see, it's pretty limited. Any time a handler needs state, you should probably look into using the second approach.
@@ -110,16 +110,16 @@ func (h *HelloHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
         Id: h.counter,
         Content: h.saying,
     }
-    _, b := json.Marshal(&saying)
+    b, _ := json.Marshal(&saying)
+    h.counter++
     w.Write(b)
-    counter += 1
 }
 ```
 With this approach, the handler can be given state (in this case the ```saying``` and ```counter``` fields). A majority of handlers will be implemented this way.
 
 Registering a Handler
 ---
-Now that we have created our model and a handler, we need to register our handler with Kaiju. Doing this is straitforward enough:
+Now that we have created our model and a handler, we need to register our handler with Kaiju. Doing this is strait forward enough:
 ```go
 func main() {
     // More stuff above...
@@ -143,6 +143,7 @@ Now that we have each of the small pieces, it's time to put them all together in
 _main.go_
 ```go
 import (
+    "os"
     "flag"
     "github.com/cihub/seelog"
     "github.com/drivernation/kaiju"
@@ -158,7 +159,7 @@ const LogginConfig = `
     </formats>
 </seelog>
 `
-var logger seelog.LoggingInterface
+var logger seelog.LoggerInterface
 var configFile string
 func init() {
     flag.StringVar(&configFile, "config", "", "The configuration file to use.")
@@ -172,17 +173,25 @@ func init() {
 }
 
 func main() {
-    defer logger.Close()
     flag.Parse()
     if configFile == "" {
         logger.Error("No configuration file provided.")
+        // Unfortunately, deferred functions are not executed when os.Exit(int) is called. T_T
+        logger.Close()
+        os.Exit(1)
     }
 
     var err error
     // LoadConfig(string) is assumed to be defined elsewhere.
-    config := LoadConfig(configFile)
+    config, err := LoadConfig(configFile)
+    if err != nil {
+        logger.Errorf("Failed to load configuration: %s", err)
+        logger.Close()
+        os.Exit(2)
+    }
     helloHandler := HelloHandler{Saying: config.Saying}
     kaiju.Handle("/hello", &helloHandler, "GET")
+    defer logger.Close()
     if err = kaiju.Start(config.Config); err != nil {
         panic(logger.Error(err))
     }
