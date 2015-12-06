@@ -138,7 +138,7 @@ If we wanted to instead register a handler **function**, we would use the kaiju.
 
 The Hello World Application
 ---
-Now that we have each of the small pieces, it's time to put them all together in out application.
+Now that we have each of the small pieces, it's time to put them all together in our application.
 
 _main.go_
 ```go
