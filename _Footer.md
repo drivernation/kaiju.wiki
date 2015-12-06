@@ -1,0 +1,1 @@
+The content of this page is heavily influenced by the Getting Started documentation from the Dropwizard project. We tried to keep things in a similar format to make it easier for people familiar with Java and Dropwizard to quickly get up to speed.
