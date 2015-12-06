@@ -59,3 +59,80 @@ kaiju:
 saying: Hello World!
 ```
 This way, it's a little more obvious what the embedded config represents.
+
+Creating a Model
+---
+Before we can get into the nuts-and-bolts of our Hello World application, we need to stop and think about our API. Luckily, our application needs to conform to an industry standard, RFC 1149, which specifies the following JSON representation of a Hello World saying:
+```json
+{
+  "id": 1,
+  "content": "Hello World!"
+}
+```
+The ```id``` field is a unique identifier for the saying, and ```content``` is the textual representation of the saying. (Thankfully, this is a fairly straight-forward industry standard.)
+
+To model this representation, we’ll create a representation struct:
+```go
+type Saying struct {
+    Id int
+    Content string
+}
+```
+Now that we have our model, let's take a look at creating an HTTP handler.
+
+Creating an HTTP Handler
+---
+As mentioned before, Kaiju uses Gorrilla Mux for multiplexing requests. The authors of the library were nice enough to adhere to the http.Handler interface from the http package of the Go standard library. Because of this, we can create our handler in one of two ways:
+1. Using a handler function -- A handler function is any function with the signature ```func(http.ResponseWriter, *http.Request)```. Here is a simple Hello World handler function:
+```go
+var saying string // Probably pulled from config.
+var counter int
+func(w http.ResponseWriter, req *http.Request) {
+    saying := Saying{
+        Id: counter,
+        Content: saying,
+    }
+    _, b := json.Marshal(&saying)
+    w.Write(b)
+    counter += 1
+}
+```
+This is the simplest way of creating a handler, but as you can see, it's pretty limited. Any time a handler needs state, you should probably look into using the second approach.
+2. Using an http.Handler implementation -- A little more verbose than a handler function, but it's much more flexible. Here is the same handler implemented using the http.Handler interface:
+```go
+type HelloHandler stuct {
+    saying string
+    counter int
+}
+
+func (h *HelloHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+    saying := Saying{
+        Id: h.counter,
+        Content: h.saying,
+    }
+    _, b := json.Marshal(&saying)
+    w.Write(b)
+    counter += 1
+}
+```
+With this approach, the handler can be given state (in this case the ```saying``` and ```counter``` fields). A majority of handlers will be implemented this way.
+
+Registering a Handler
+---
+Now that we have created our model and a handler, we need to register our handler with Kaiju. Doing this is straitforward enough:
+```go
+func main() {
+    // More stuff above...
+
+    // These variables would be initialized from config.
+    var saying string
+    var counter int
+    handler := Hellohandler{Saying: saying, Counter: counter}
+    kaiju.Handle("/hello", &handler, "GET")
+    
+    // More stuff below...
+}
+```
+Calling ```kaiju.Handle(string, http.handler, string) will register a handler (second arg) at the given path (first arg) and associate it with the provided request verb(s) (last one or more args). In this case, we are registering our HelloHandler with the path "/hello" and only want to make it accessible if the request method is a GET.
+
+If we wanted to instead register a handler **function**, we would use the kaiju.HandleFunc(string, func(http.ResponseWriter, *http.Request), string) function.
