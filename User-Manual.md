@@ -1,0 +1,1 @@
+The goal of this document is to provide you with all the information required to build, organize, test, deploy, and maintain Kaiju-based applications. If you’re new to Kaiju, you should read the [Getting Started](Getting Started) guide first.
