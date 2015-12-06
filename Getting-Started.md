@@ -197,3 +197,5 @@ func main() {
     }
 }
 ```
+
+The entire source code of the HelloWorld example application can be found [here](https://github.com/drivernation/kaiju-example).
