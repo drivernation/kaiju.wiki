@@ -2,4 +2,4 @@
 
 [User Manual](User Manual)
 
-    [Kaiju Core](Kaiju Core)
+* [Kaiju Core](Kaiju Core)
