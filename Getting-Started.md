@@ -55,7 +55,7 @@ In my opinion, this isn't desirable, so I like to provide the _inline_ tag to by
 ```yaml
 kaiju:
   bindHost: localhost
-  port: 8080
+  bindPort: 8080
 saying: Hello World!
 ```
 This way, it's a little more obvious what the embedded config represents.
