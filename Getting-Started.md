@@ -30,27 +30,6 @@ type Config struct {
     Saying string  `yaml:"saying" json:"saying"`
 }
 ```
-With this, when you use the yaml package provided by Kaiju to unmarshall a yaml file, it will try to pull in three top-level fields: kaiju.Config looks for the fields ```bindHost``` and ```bindPort``` (for the host and port to bind the HTTP(S) server to), and then the app config additionally looks for the ```saying``` field which we will use as our Hello World response. Given this struct, an appropriate yaml config file might look like this:
-```yaml
-bindHost: localhost
-port: 8080
-saying: Hello World!
-```
-Not that the embedded kaiju.Config is given the tag ```yaml:",inline"```. This is due to a nuance with the go-yaml package and one of the few things that difer from Go's json pacakge. If we remove that tag, the above yaml config would not work. Without the tag, we would need to provide a yaml config that looks like this:
-```yaml
-config:
-  bindHost: localhost
-  port: 8080
-saying: Hello World!
-```
-In my opinion, this isn't desirable, so I like to provide the _inline_ tag to bypass this. I realize, however, that this is entirely subjective, and some people may like that separation. If you are one of these people, you may also consider changing the name of the config field to something more appropriate. For example, instead of ```yaml:",inline"``` if you instead gave the tag ```yaml:"kaiju"```, then your yaml config could look like this:
-```yaml
-kaiju:
-  bindHost: localhost
-  bindPort: 8080
-saying: Hello World!
-```
-This way, it's a little more obvious what the embedded config represents.
 
 Creating a Model
 ---
@@ -118,7 +97,7 @@ func main() {
 
     // These variables would be initialized from config.
     var saying string
-    handler := Hellohandler{Saying: saying}
+    handler := HelloHandler{Saying: saying}
     kaiju.Handle("/hello", &handler, "GET")
     
     // More stuff below...
