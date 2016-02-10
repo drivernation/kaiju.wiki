@@ -13,14 +13,6 @@ Seelog
 ---
 Seelog is a library for robust logging. Out of the box, it provides functionality like flexible dispatching, filtering, and formatting log messages. Kaiju has full support for Seelog's feature set. Simply construct a seelog.LoggingInterface instance however you see fit, then tell Kaiju to use it. Simple as that!
 
-Go-Yaml
----
-The Go standard library has very nice packages for working with JSON data, but for things like configuration, JSON is sort of cumbersome. Because of this, Kaiju supports configuration files written in YAML. YAML is almost just as simplistic as JSON, but much more readable. Unfortunately, the Go standard libraries don't support YAML. Luckily, there exists a wonderful community developed library for this called go-yaml. It's interface is identical to the standard JSON package, with only a couple small differences in its workings. For more information on this package, please take a look at their [Github page](https://github.com/go-yaml/yaml).
-
-But wait! There's More!
----
-In addition to Gorrilla Mux, Seelog, and Go-Yaml, Kaiju also has its own convenience packages for making Go web app development easier. One of such packages is the _service_ package. This package provides convenience around managing long running processes via go routines. There are a few implementations out of the box, such as scheduled services for periodically performing a task, and idle service, for wrapping existing non-kaiju services, but the interface is flexible enough that you can develop any kind of service you want and plug it in.
-
 Installation
 ---
 Just like any other Go package, before you can use it, you need to install it. The easiest way to do this is with the ```go get``` command. To download and install Kaiju using this approach, simply type:
